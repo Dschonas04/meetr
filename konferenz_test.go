@@ -41,9 +41,9 @@ func TestKonferenz(t *testing.T) {
 	kekse := map[string]string{}
 	for _, name := range []string{"wirtin", "kollege"} {
 		k := ssoKonto{Name: name, Hash: ssoPasswortHash("nur-fuer-den-test")}
-		a.sso.konten = append(a.sso.konten, k)
+		a.sso.TestKontoDazu(k)
 		rec := httptest.NewRecorder()
-		a.sso.lokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
+		a.sso.LokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
 		var l []string
 		for _, c := range rec.Result().Cookies() {
 			l = append(l, c.Name+"="+c.Value)
@@ -207,13 +207,7 @@ func TestKonferenz(t *testing.T) {
 	}
 
 	// Neues Passwort: die Sitzung gilt nicht mehr, die offene Verbindung auch nicht.
-	a.sso.mu.Lock()
-	for i := range a.sso.konten {
-		if a.sso.konten[i].Name == "wirtin" {
-			a.sso.konten[i].Hash = ssoPasswortHash("ein-anderes-passwort")
-		}
-	}
-	a.sso.mu.Unlock()
+	a.sso.TestPasswortSetzen("wirtin", "ein-anderes-passwort")
 	kurz, ab := context.WithTimeout(ctx, 6*time.Second)
 	defer ab()
 	for {

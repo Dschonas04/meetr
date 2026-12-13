@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Anmeldung, eigene Konten und die Sperre der Verwaltung kommen aus dem gemeinsamen Baustein github.com/Dschonas04/baukasten (sso), nicht mehr als eigene Kopie.
 - Aussehen und Bedienung wie Nexora: Seitenleiste links (einklappen mit Strg+\, Breite ziehen), Grundton grau, weiß oder dunkel und Akzentfarbe im Kontomenü.
 - Sicherheit: Ein IPv6-Anschluss leert die Raumgrenze nicht, eine Sperre wird nicht verdrängt.
 - Sicherheit: Kennwortgrenze je Netz und je Raum, feste Obergrenzen für Speicher und Hashen.
