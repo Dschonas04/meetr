@@ -20,15 +20,17 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Dschonas04/baukasten/sso"
+	"github.com/Dschonas04/baukasten/web"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type App struct {
 	// verwaltung: Änderungen an Konten, Rollen und Anmeldung laufen nacheinander.
-	verwaltung Sperre
+	verwaltung sso.Sperre
 	admins     []string // Vorgabe des Betreibers
 	db         *pgxpool.Pool
-	sso        *SSO
+	sso        *sso.SSO
 	v          Vorlagen
 	hub        *Hub
 	ice        json.RawMessage
@@ -39,8 +41,8 @@ func main() {
 	defer stop()
 
 	a := &App{
-		db:  datenbank(ctx, umgebung("MEETR_DB", "postgres://meetr:meetr@localhost:5432/meetr?sslmode=disable")),
-		sso: NeuesSSO("Meetr", umgebung("MEETR_SSO_DATEI", "./einstellungen/sso.json"), "MEETR_SSO_AUS"),
+		db:  datenbank(ctx, web.Umgebung("MEETR_DB", "postgres://meetr:meetr@localhost:5432/meetr?sslmode=disable")),
+		sso: sso.NeuesSSO("Meetr", web.Umgebung("MEETR_SSO_DATEI", "./einstellungen/sso.json"), "MEETR_SSO_AUS"),
 		v:   ladeVorlagen(),
 		hub: neuerHub(),
 		ice: json.RawMessage("[]"),
@@ -53,12 +55,12 @@ func main() {
 		a.ice = json.RawMessage(s)
 	}
 	// Räume und ihre Verbindung prüfen selbst, ob Gäste erlaubt sind.
-	a.admins = adminListe(umgebung("MEETR_ADMIN", ""))
+	a.admins = adminListe(web.Umgebung("MEETR_ADMIN", ""))
 	a.sso.ErstesKonto = a.ersterAdmin
 	a.sso.KontoWeg = a.adminEntziehen
 	a.sso.Frei = []string{"/statisch/", "/healthz", "/r/", "/ws/"}
 
-	adresse := ":" + umgebung("MEETR_PORT", "8370")
+	adresse := ":" + web.Umgebung("MEETR_PORT", "8370")
 	srv := &http.Server{Addr: adresse, Handler: a.wege(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		log.Printf("Meetr %s lauscht auf %s", version, adresse)
@@ -74,10 +76,10 @@ func main() {
 
 func (a *App) wege() http.Handler {
 	m := http.NewServeMux()
-	m.HandleFunc("GET /healthz", gesund)
-	m.HandleFunc("GET /favicon.svg", logo)
-	m.HandleFunc("GET /favicon.ico", logo)
-	m.Handle("GET /statisch/", statisch())
+	m.HandleFunc("GET /healthz", web.Gesund)
+	m.HandleFunc("GET /favicon.svg", web.Logo(webDateien))
+	m.HandleFunc("GET /favicon.ico", web.Logo(webDateien))
+	m.Handle("GET /statisch/", web.Statisch(webDateien))
 	a.sso.Wege(m, a.angemeldet)
 	m.HandleFunc("GET /{$}", a.start)
 	m.HandleFunc("POST /raum", a.raumAnlegen)
@@ -85,8 +87,8 @@ func (a *App) wege() http.Handler {
 	m.HandleFunc("GET /r/{kennung}", a.raum)
 	m.HandleFunc("GET /r/{kennung}/termin.ics", a.termin)
 	m.HandleFunc("GET /ws/{kennung}", a.verbindung)
-	inner := nurAngemeldet(a.sso, m)
-	return sicherheitskopf(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	inner := web.NurAngemeldet(a.sso, m)
+	return web.Sicherheitskopf(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Kamera und Mikrofon nur für diese Seite selbst.
 		w.Header().Set("Permissions-Policy", "camera=(self), microphone=(self), display-capture=(self)")
 		inner.ServeHTTP(w, r)
@@ -111,7 +113,7 @@ func (a *App) angemeldet(h http.HandlerFunc) http.HandlerFunc {
 		return true
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !inhaltZuerst(w, r) {
+		if !web.InhaltZuerst(w, r) {
 			return
 		}
 		// Lesen und Testen ändern nichts und brauchen keine Sperre.

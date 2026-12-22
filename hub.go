@@ -13,6 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/Dschonas04/baukasten/sso"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 )
@@ -291,7 +292,7 @@ func (a *App) verbindung(w http.ResponseWriter, r *http.Request) {
 	}
 	gastgeber := angemeldet && kennung == x.Gastgeber
 	if x.Kennwort != "" && !gastgeber {
-		wer := werFragt(angemeldet, kennung, ssoAdresse(r))
+		wer := werFragt(angemeldet, kennung, sso.Adresse(r))
 		if !z.schranke.nimm(wer, angemeldet) {
 			absage("zu-oft")
 			return
@@ -301,7 +302,7 @@ func (a *App) verbindung(w http.ResponseWriter, r *http.Request) {
 			absage("zu-oft")
 			return
 		}
-		stimmt := len(hallo.Text) <= 200 && ssoPasswortPruefen(x.Kennwort, hallo.Text)
+		stimmt := len(hallo.Text) <= 200 && sso.PasswortPruefen(x.Kennwort, hallo.Text)
 		frei()
 		if !stimmt {
 			absage("kennwort")

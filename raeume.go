@@ -5,6 +5,10 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/Dschonas04/baukasten/sso"
+	"github.com/Dschonas04/baukasten/web"
+	"github.com/jackc/pgx/v5"
 )
 
 type Raum struct {
@@ -27,34 +31,30 @@ func (a *App) raumLaden(r *http.Request, kennung string) (Raum, error) {
 
 func (a *App) start(w http.ResponseWriter, r *http.Request) {
 	kennung, _, _ := a.wer(r)
-	rows, err := a.db.Query(r.Context(), `SELECT id::text, kennung, name, gastgeber, gastgeber_name, gaeste, erstellt, zuletzt, kennwort, beginn
+	rows, _ := a.db.Query(r.Context(), `SELECT id::text, kennung, name, gastgeber, gastgeber_name, gaeste, erstellt, zuletzt, kennwort, beginn
 		FROM raeume WHERE gastgeber=$1 ORDER BY (beginn IS NULL OR beginn < now() - interval '2 hours'), beginn, COALESCE(zuletzt, erstellt) DESC`, kennung)
+	l, err := pgx.CollectRows(rows, func(z pgx.CollectableRow) (x Raum, err error) {
+		err = z.Scan(&x.ID, &x.Kennung, &x.Name, &x.Gastgeber, &x.GastgeberName, &x.Gaeste, &x.Erstellt, &x.Zuletzt, &x.Kennwort, &x.Beginn)
+		x.Jetzt = a.hub.anzahl(x.Kennung)
+		return x, err
+	})
 	if err != nil {
 		http.Error(w, err.Error(), 500)
 		return
-	}
-	defer rows.Close()
-	var l []Raum
-	for rows.Next() {
-		var x Raum
-		if rows.Scan(&x.ID, &x.Kennung, &x.Name, &x.Gastgeber, &x.GastgeberName, &x.Gaeste, &x.Erstellt, &x.Zuletzt, &x.Kennwort, &x.Beginn) == nil {
-			x.Jetzt = a.hub.anzahl(x.Kennung)
-			l = append(l, x)
-		}
 	}
 	a.v.zeigen(w, r, "start", a.daten(r, "Räume", "start", map[string]any{"Raeume": l, "Basis": basis(r)}))
 }
 
 func basis(r *http.Request) string {
 	schema := "http"
-	if ssoSicher(r) {
+	if sso.Sicher(r) {
 		schema = "https"
 	}
 	return schema + "://" + r.Host
 }
 
 func (a *App) raumAnlegen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	kennung, name, ok := a.wer(r)
@@ -68,32 +68,32 @@ func (a *App) raumAnlegen(w http.ResponseWriter, r *http.Request) {
 	}
 	beginn, ok := beginnLesen(r.FormValue("beginn"))
 	if !ok {
-		zurueck(w, r, "/", "Den Termin gibt es so nicht")
+		web.Zurueck(w, r, "/", "Den Termin gibt es so nicht")
 		return
 	}
 	geheim := ""
 	if p := r.FormValue("kennwort"); len(p) > 200 {
-		zurueck(w, r, "/", "Das Kennwort ist zu lang")
+		web.Zurueck(w, r, "/", "Das Kennwort ist zu lang")
 		return
 	} else if p != "" {
-		geheim = ssoPasswortHash(p)
+		geheim = sso.PasswortHash(p)
 	}
 	k := neueKennung()
 	if _, err := a.db.Exec(r.Context(), `INSERT INTO raeume (kennung, name, gastgeber, gastgeber_name, gaeste, kennwort, beginn) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 		k, titel, kennung, name, r.FormValue("gaeste") == "ja", geheim, beginn); err != nil {
 		log.Printf("Raum anlegen: %v", err)
-		zurueck(w, r, "/", "Nicht angelegt")
+		web.Zurueck(w, r, "/", "Nicht angelegt")
 		return
 	}
 	if beginn != nil {
-		zurueck(w, r, "/", "Termin angelegt")
+		web.Zurueck(w, r, "/", "Termin angelegt")
 		return
 	}
 	http.Redirect(w, r, "/r/"+k, http.StatusSeeOther)
 }
 
 func (a *App) raumLoeschen(w http.ResponseWriter, r *http.Request) {
-	if !pruefeFormular(w, r) {
+	if !web.PruefeFormular(w, r) {
 		return
 	}
 	kennung, _, _ := a.wer(r)
@@ -101,7 +101,7 @@ func (a *App) raumLoeschen(w http.ResponseWriter, r *http.Request) {
 	if a.db.QueryRow(r.Context(), `DELETE FROM raeume WHERE id::text=$1 AND gastgeber=$2 RETURNING kennung`, r.PathValue("id"), kennung).Scan(&k) == nil {
 		a.hub.schliessen(k)
 	}
-	zurueck(w, r, "/", "Raum gelöscht")
+	web.Zurueck(w, r, "/", "Raum gelöscht")
 }
 
 // raum: die Konferenz selbst. Ohne Anmeldung nur, wenn der Raum Gäste

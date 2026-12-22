@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Dschonas04/baukasten/sso"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -33,9 +34,9 @@ func TestVerwaltungNurAdmins(t *testing.T) {
 	_, _ = db.Exec(context.Background(), `DELETE FROM admins`)
 
 	a := &App{db: db, v: ladeVorlagen(),
-		sso: NeuesSSO("Meetr", filepath.Join(t.TempDir(), "sso.json"), "MEETR_TEST_SSO_AUS"), hub: neuerHub()}
+		sso: sso.NeuesSSO("Meetr", filepath.Join(t.TempDir(), "sso.json"), "MEETR_TEST_SSO_AUS"), hub: neuerHub()}
 	anmelden := func(name string) []*http.Cookie {
-		k := ssoKonto{Name: name, Hash: ssoPasswortHash("nur-fuer-den-test-" + name)}
+		k := sso.Konto{Name: name, Hash: sso.PasswortHash("nur-fuer-den-test-" + name)}
 		a.sso.TestKontoDazu(k)
 		w := httptest.NewRecorder()
 		a.sso.LokalAnmelden(w, httptest.NewRequest("POST", "/", nil), k)

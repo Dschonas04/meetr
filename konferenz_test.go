@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Dschonas04/baukasten/sso"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -36,11 +37,11 @@ func TestKonferenz(t *testing.T) {
 
 	a := &App{db: db, v: ladeVorlagen(), hub: neuerHub(),
 		ice: json.RawMessage(`[{"urls":"turn:turn.example","username":"u","credential":"NUR-FUER-TEILNEHMER"}]`),
-		sso: NeuesSSO("Meetr", filepath.Join(t.TempDir(), "sso.json"), "MEETR_TEST_SSO_AUS")}
+		sso: sso.NeuesSSO("Meetr", filepath.Join(t.TempDir(), "sso.json"), "MEETR_TEST_SSO_AUS")}
 	a.sso.Frei = []string{"/statisch/", "/healthz", "/r/", "/ws/"}
 	kekse := map[string]string{}
 	for _, name := range []string{"wirtin", "kollege"} {
-		k := ssoKonto{Name: name, Hash: ssoPasswortHash("nur-fuer-den-test")}
+		k := sso.Konto{Name: name, Hash: sso.PasswortHash("nur-fuer-den-test")}
 		a.sso.TestKontoDazu(k)
 		rec := httptest.NewRecorder()
 		a.sso.LokalAnmelden(rec, httptest.NewRequest("POST", "/", nil), k)
@@ -52,7 +53,7 @@ func TestKonferenz(t *testing.T) {
 	}
 	k := neueKennung()
 	if _, err := db.Exec(ctx, `INSERT INTO raeume (kennung, name, gastgeber, kennwort, beginn) VALUES ($1, 'Runde, klein', 'konto:wirtin', $2, now())`,
-		k, ssoPasswortHash("raumwort")); err != nil {
+		k, sso.PasswortHash("raumwort")); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
