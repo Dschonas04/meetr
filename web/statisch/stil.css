@@ -1,1 +1,8 @@
-/* Meetr: nur was über das gemeinsame Aussehen (basis.css im Baukasten) hinausgeht. */
+/* Meetr: nur was über das gemeinsame Aussehen (basis.css im Baukasten) hinausgeht.
+   Der Besprechungsraum steht in meetr.css. */
+.raumlink { display: block; margin-top: var(--a1); color: var(--muted); font-size: var(--t-s); overflow-wrap: anywhere; user-select: all; }
+.raumtasten { text-align: right; white-space: nowrap; }
+.fuss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2); margin-top: var(--a4); }
+.gaeste { margin-top: var(--a4); }
+table + .feld-hilfe { margin-top: var(--a2); }
+.zwei > .karte { align-self: start; }

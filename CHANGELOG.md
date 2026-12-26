@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.2.0
+
+- Oberfläche neu geordnet nach dem Designsystem im Baukasten 0.14.0, hell, dunkel und am Telefon.
+- Besprechungsraum: Steuerleiste mit Symbolen, Namen unter dem Bild statt darüber, das Eingabefeld im Chat bleibt sichtbar. Die Bühne folgt dem Grundton.
+- Bis 1000 px Breite liegt der Chat über der Bühne und ist beim Beitreten zu.
+- Am Telefon stehen ab drei Personen zwei Kacheln nebeneinander.
+- Der Raum füllt die ganze Höhe, der leere Streifen unten ist weg.
+
 ## 0.1.0
 
 - Aussehen wie Nexora: warmes Hellgrau, helle Seitenleiste, runde Ecken. Schwarz bleibt der Akzent, die Linien-Symbole bleiben. Grauweiß, Reinweiß und Dunkel sind wieder wählbar.

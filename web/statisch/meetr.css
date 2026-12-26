@@ -1,59 +1,98 @@
-[hidden] { display: none !important; }
-.raumlink { margin-top: 6px; max-width: 340px; }
-.raumtasten { text-align: right; white-space: nowrap; }
-.oeffnen { margin-top: 14px; width: 100%; }
+/* Der Besprechungsraum: Vorraum, Bühne, Seite mit Chat, Steuerung. Farben, Abstände und
+   Schrift kommen aus basis.css. */
+main.raum-seite { height: 100%; padding: 0; display: flex; flex-direction: column; }
+main.raum-seite > .hinweis { margin: var(--a3); }
+#raum { flex: 1; min-height: 0; }
 
-body:has(.raum-seite) { height: 100dvh; display: flex; flex-direction: column; }
-body:has(.raum-seite) > .kopf { flex: none; }
-main.raum-seite { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: auto; }
-#raum { height: 100%; }
-.vorraum, .mitte { padding: 24px 16px; }
-.vorraum .karte { max-width: 520px; margin: 0 auto; }
-.mitte .karte { max-width: 420px; margin: 40px auto 0; text-align: center; }
-.vorraum h1 { margin: 0 0 4px; overflow-wrap: anywhere; }
-.unterzeile { margin-top: 0; }
-.vorbild { aspect-ratio: 16/9; background: #0d0d0d; border-radius: var(--radius2); overflow: hidden; }
+.vorraum, .mitte { padding: var(--a6) var(--a4); }
+.vorraum .karte { max-width: 560px; margin: 0 auto; }
+.mitte .karte { max-width: 420px; margin: var(--a10) auto 0; }
+.vorraum h1 { margin: 0 0 var(--a1); }
+.unterzeile { margin: 0 0 var(--a4); }
+.vorbild { position: relative; aspect-ratio: 16/9; background: var(--auswahl); border-radius: var(--radius2); overflow: hidden; }
 #vorschau { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.vorwahl { margin: 12px 0 0; }
-.vorwahl label { margin: 0; }
-.vorwahl button { margin-left: auto; }
+#beitritt:has(#mitkamera:not(:checked)) .vorbild::after { content: "Kamera aus"; position: absolute; inset: 0; display: grid; place-items: center; background: var(--auswahl); color: var(--muted); }
+.vorwahl { display: flex; flex-wrap: wrap; gap: var(--a5); margin-top: var(--a3); }
+.beitrittszeile { display: flex; align-items: center; gap: var(--a3); margin-top: var(--a4); }
+.beitrittszeile p { margin: 0; }
 
-.konferenz { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; }
+.konferenz { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) auto; }
 .konferenz.ohne-seite { grid-template-columns: minmax(0, 1fr); }
 .konferenz.ohne-seite .seite { display: none; }
-.buehne { display: grid; gap: 8px; padding: 10px; grid-auto-rows: minmax(0, 1fr); background: #0d0d0d; min-height: 0; }
+
+/* Bühne: Name unter dem Bild, damit nichts über dem Video liegt */
+.buehne { display: grid; gap: var(--a2); padding: var(--a3); grid-auto-rows: minmax(0, 1fr); min-height: 0; }
 .buehne.sprecher { grid-template-columns: repeat(var(--kleine, 1), minmax(0, 1fr)) !important; grid-template-rows: minmax(0, 4fr); }
 .buehne.sprecher .kachel.gross { grid-column: 1 / -1; order: -1; }
-.kachel { position: relative; background: #1d1d1d; border-radius: var(--radius2); overflow: hidden; min-height: 0; min-width: 0; }
-.kachel video { width: 100%; height: 100%; object-fit: cover; }
+.kachel { position: relative; display: flex; flex-direction: column; background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius2); overflow: hidden; min-height: 0; min-width: 0; }
+.kachel video { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: var(--auswahl); }
 .kachel.ohnevideo video { opacity: 0; }
 .kachel.ich video { transform: scaleX(-1); }
 .kachel.teilen video { object-fit: contain; transform: none; opacity: 1; }
-.kachel .ohnebild { position: absolute; inset: 0; display: none; place-items: center; color: #ddd; font-size: 40px; font-weight: 700; pointer-events: none; }
+.kachel .ohnebild { position: absolute; inset: 0 0 var(--h-klein); display: none; place-items: center; color: var(--muted); font-size: var(--t-2xl); font-weight: 600; pointer-events: none; }
 .kachel.ohnevideo:not(.teilen) .ohnebild { display: grid; }
-.kachel .schild { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); background: rgba(0,0,0,.65); color: #fff; padding: 2px 8px; border-radius: var(--radius2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kachel .marke-hand { position: absolute; right: 8px; top: 8px; font-size: 26px; }
-.kachel .reaktion { position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-size: 56px; pointer-events: none; }
-.kachel.spricht { outline: 3px solid #3fb873; outline-offset: -3px; }
-.seite { border-left: 1px solid var(--rand); padding: 10px 14px; overflow-y: auto; background: var(--flaeche); grid-row: 1 / 3; grid-column: 2; }
-.seite h3 { font-size: 12px; color: var(--muted); margin: 16px 0 6px; }
-.steuerung { grid-column: 1; display: flex; gap: 8px; justify-content: center; padding: 10px; background: var(--flaeche); border-top: 1px solid var(--rand); flex-wrap: wrap; }
-.steuerung button.aus { background: var(--schlecht); color: #fff; border-color: var(--schlecht); }
-.steuerung button[aria-pressed=true], .steuerung button.an { background: var(--akzent); color: var(--akzent-text); }
-.reaktionen { display: inline-flex; gap: 2px; }
-.reaktionen button { padding: 6px 8px; }
+.kachel .schild { flex: none; height: var(--h-klein); line-height: var(--h-klein); padding: 0 var(--a6) 0 var(--a2); border-top: 1px solid var(--rand); font-size: var(--t-m); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--flaeche); }
+.kachel .marke-hand { position: absolute; right: var(--a2); bottom: 0; height: var(--h-klein); display: flex; align-items: center; }
+.kachel .reaktion { position: absolute; left: 50%; top: 40%; translate: -50% -50%; font-size: 48px; pointer-events: none; }
+.kachel.spricht { border-color: var(--gut); box-shadow: inset 0 0 0 1px var(--gut); }
+.kachel.spricht .schild { box-shadow: inset 3px 0 var(--gut); }
+
+/* Seite: Leute und Chat teilen sich die Höhe, das Eingabefeld bleibt sichtbar */
+.seite { grid-row: 1 / 3; grid-column: 2; display: flex; flex-direction: column; gap: var(--a4); min-height: 0; padding: var(--a4); overflow-y: auto; background: var(--flaeche); border-left: 1px solid var(--rand); }
+.seite h3 { margin: 0 0 var(--a2); }
+#anfragen:empty { display: none; }
+#anfragen .karte { padding: var(--a3); border-left: 3px solid var(--warn); border-radius: var(--radius3); overflow-wrap: anywhere; }
+#anfragen .karte + .karte { margin-top: var(--a2); }
+#anfragen button { min-height: var(--h-klein); padding: 2px 10px; font-size: var(--t-m); margin: var(--a2) var(--a2) 0 0; }
+.teil-leute { flex: 0 1 auto; max-height: 45%; min-height: 110px; overflow-y: auto; }
 .leute { list-style: none; padding: 0; margin: 0; }
-.leute li { padding: 6px 0; border-bottom: 1px solid var(--rand); }
-.leute li > span { display: block; overflow-wrap: anywhere; }
-.leute .rolle { color: var(--muted); font-size: 12px; }
-.leute button, #anfragen button { min-height: 28px; padding: 2px 7px; font-size: 12px; margin: 5px 5px 0 0; }
-.chat { max-height: 34vh; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.leute li { display: flex; align-items: center; gap: 2px; min-height: 34px; padding: var(--a1) 0; border-bottom: 1px solid var(--rand); }
+.leute li:last-child { border-bottom: none; }
+.leute .wer { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.leute .rolle { display: block; color: var(--muted); font-size: var(--t-s); }
+.leute .symbol { width: 14px; height: 14px; }
+.teil-chat { flex: 1 1 0; min-height: 180px; display: flex; flex-direction: column; border-top: 1px solid var(--rand); padding-top: var(--a4); }
+.chat { flex: 1; min-height: 0; overflow-y: auto; font-size: var(--t-m); display: flex; flex-direction: column; gap: var(--a2); overflow-wrap: anywhere; }
 .chat .meldung { color: var(--muted); }
-.chatform { display: flex; gap: 6px; margin-top: 6px; }
-#anfragen .karte { padding: 10px; margin-bottom: 8px; border-color: var(--warn); }
-@media (max-width: 760px) {
-  .konferenz { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .seite { position: absolute; inset: 0 0 auto; height: 60%; z-index: 5; grid-row: auto; grid-column: auto; border-bottom: 1px solid var(--rand); }
-  .steuerung { gap: 5px; padding: 6px; }
-  .steuerung button { padding: 4px 8px; min-height: 32px; font-size: 12px; }
+.chatform { display: flex; gap: var(--a2); margin-top: var(--a2); }
+
+/* Steuerung: Symbol über dem Wort, ganz rechts Verlassen */
+.steuerung { grid-column: 1; display: flex; flex-wrap: wrap; gap: var(--a1); justify-content: center; padding: var(--a2) var(--a3); background: var(--flaeche); border-top: 1px solid var(--rand); }
+.steuerung button { flex-direction: column; gap: 3px; min-width: 68px; min-height: 46px; padding: var(--a1) 6px; border-color: transparent; background: transparent; font-weight: 400; }
+.steuerung button:hover { background: var(--hover); }
+.steuerung .symbol { width: 18px; height: 18px; vertical-align: 0; }
+.steuerung :is(.an-bild, .aus-bild) { display: inline-flex; }
+.steuerung .wort { font-size: var(--t-s); }
+.steuerung button:not(.aus) .aus-bild, .steuerung button.aus .an-bild { display: none; }
+.steuerung button:is(.an, .aus, [aria-pressed=true]), .konferenz:not(.ohne-seite) #seiteknopf { background: var(--auswahl); }
+.steuerung button.aus { box-shadow: inset 0 -2px var(--schlecht); }
+.steuerung #gehen { border-color: var(--rand2); margin-left: var(--a3); }
+.reaktionen { display: inline-flex; padding: 0 var(--a2); margin: 0 var(--a1); border: solid var(--rand); border-width: 0 1px; }
+.reaktionen button { min-width: 34px; font-size: var(--t-l); }
+
+@media (max-width: 1000px) {
+  .konferenz { grid-template-columns: minmax(0, 1fr); }
+  /* liegt über der Bühne, die Steuerung bleibt frei */
+  .seite { grid-row: 1; grid-column: 1; justify-self: end; z-index: 5; width: min(320px, 100%); box-shadow: var(--schatten2); }
+  .buehne { grid-row: 1; grid-column: 1; }
+  .steuerung { gap: 0; padding: var(--a2) var(--a1); }
+  .steuerung button { min-width: 56px; padding: var(--a1); }
+  .steuerung #gehen { margin-left: var(--a1); }
+  .reaktionen { padding: 0 var(--a1); }
+  .reaktionen button { min-width: 30px; }
+}
+@media (max-width: 700px) {
+  .app:has(.raum-seite) { height: 100dvh; min-height: 0; }
+  .app:has(.raum-seite) .inhalt { min-height: 0; overflow-y: auto; }
+  .vorraum { padding: var(--a4) var(--a3); }
+  .buehne { padding: var(--a2); }
+  .buehne:not(.sprecher):has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .buehne:not(.sprecher):has(> :nth-child(2)):not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 1fr) !important; }
+  .seite { width: 100%; box-shadow: none; border-left: none; }
+  .steuerung { gap: 2px; padding: 6px; }
+  .steuerung button { flex: 1 1 0; min-width: 38px; min-height: 44px; }
+  .steuerung .wort { display: none; }
+  .steuerung #gehen { margin-left: 0; }
+  .reaktionen { order: -1; flex: 1 0 100%; justify-content: center; margin: 0; border: none; }
+  .reaktionen button { flex: 0 0 48px; min-height: 38px; }
 }

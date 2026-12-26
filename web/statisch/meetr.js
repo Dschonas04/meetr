@@ -51,6 +51,8 @@
   $("mitmikro").addEventListener("change", vorschauStarten);
   vorschauStarten();
 
+  // Linien-Symbole liegen als Vorlage in der Seite.
+  const symbol = (name) => $("symbole").content.querySelector(`[data-s="${name}"]`).firstElementChild.cloneNode(true);
   const senden = (n) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(n)); };
 
   // ---------- Bühne
@@ -85,7 +87,9 @@
     const ich = id === meineID, z = p.zustand;
     k.querySelector(".schild").textContent = (ich ? "Du" : p.name) + (z.mikro ? "" : " · stumm");
     k.querySelector(".ohnebild").textContent = [...p.name][0]?.toUpperCase() || "";
-    k.querySelector(".marke-hand").textContent = z.hand ? "✋" : "";
+    const hand = k.querySelector(".marke-hand");
+    hand.replaceChildren(...(z.hand ? [symbol("hand")] : []));
+    hand.title = z.hand ? "Hand gehoben" : "";
     k.classList.toggle("ohnevideo", !z.kamera);
     k.classList.toggle("teilen", z.bild);
   };
@@ -94,15 +98,19 @@
     $("leute").replaceChildren(...[...leute].map(([id, p]) => {
       const li = document.createElement("li");
       const s = document.createElement("span");
-      s.textContent = (id === meineID ? "Du" : p.name) + (p.zustand.hand ? " ✋" : "");
+      s.className = "wer";
+      s.textContent = id === meineID ? "Du" : p.name;
       const rolle = document.createElement("span");
       rolle.className = "rolle";
-      rolle.textContent = [p.gastgeber ? "Gastgeber" : "", p.zustand.mikro ? "" : "stumm"].filter(Boolean).join(" · ");
-      li.append(s, rolle);
+      rolle.textContent = [p.gastgeber ? "Gastgeber" : "", p.zustand.mikro ? "" : "stumm", p.zustand.hand ? "hebt die Hand" : ""].filter(Boolean).join(" · ");
+      s.append(rolle);
+      li.append(s);
       if (id !== meineID && mich && (mich.gastgeber || (mich.angemeldet && !p.angemeldet))) {
-        for (const [typ, text] of [["stumm", "Stumm"], ["kamera-aus", "Kamera aus"], ["entfernen", "Entfernen"]]) {
+        for (const [typ, text] of [["stumm", "Stummschalten"], ["kamera-aus", "Kamera ausschalten"], ["entfernen", "Entfernen"]]) {
           const b = document.createElement("button");
-          b.type = "button"; b.textContent = text;
+          b.type = "button"; b.className = "symbolknopf"; b.title = text;
+          b.setAttribute("aria-label", `${p.name}: ${text}`);
+          b.append(symbol(typ));
           b.onclick = () => senden({ typ, an: id });
           li.append(b);
         }
@@ -232,7 +240,7 @@
         meineID = n.von; ice = n.ice || []; gesperrt = !!n.ja;
         $("vorraum").hidden = $("warten").hidden = true;
         $("konferenz").hidden = false;
-        if (matchMedia("(max-width: 760px)").matches) $("konferenz").classList.add("ohne-seite");
+        if (matchMedia("(max-width: 1000px)").matches) $("konferenz").classList.add("ohne-seite");
         for (const p of n.liste || []) {
           dazu(p);
           if (p.id !== meineID) verbinden(p.id, true);
@@ -359,7 +367,8 @@
     const s = $("schloss");
     if (!s) return;
     s.setAttribute("aria-pressed", String(gesperrt));
-    s.textContent = gesperrt ? "Aufschließen" : "Abschließen";
+    s.querySelector(".wort").textContent = gesperrt ? "Aufschließen" : "Abschließen";
+    s.title = gesperrt ? "Raum aufschließen" : "Raum abschließen";
   }
   if (gastgeber && angemeldet) $("schloss").onclick = () => senden({ typ: "abschliessen", ja: !gesperrt });
   $("seiteknopf").onclick = () => $("konferenz").classList.toggle("ohne-seite");

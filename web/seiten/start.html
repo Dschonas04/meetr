@@ -1,4 +1,3 @@
-{{define "kopfzeilen"}}<link rel="stylesheet" href="/statisch/meetr.css">{{end}}
 {{define "inhalt"}}
 {{$t := .Token}}{{$basis := .D.Basis}}
 <div class="leiste"><h1>Räume</h1></div>
@@ -12,16 +11,16 @@
     <td>
       <a href="/r/{{.Kennung}}"><strong>{{.Name}}</strong></a>
       <div class="muted klein">{{if .Beginn}}{{datum .Beginn}} · <a href="/r/{{.Kennung}}/termin.ics">Kalender</a> · {{end}}{{if .Gaeste}}mit Gästen{{else}}nur mit Konto{{end}}{{if .Kennwort}} · mit Kennwort{{end}}</div>
-      <input type="text" readonly value="{{$basis}}/r/{{.Kennung}}" class="code klein raumlink" aria-label="Link zu {{.Name}}">
+      <code class="raumlink">{{$basis}}/r/{{.Kennung}}</code>
     </td>
     <td>{{if .Jetzt}}<span class="pille gut">{{.Jetzt}} drin</span>{{else}}<span class="muted">leer</span>{{end}}</td>
-    <td class="raumtasten"><a class="knopf" href="/r/{{.Kennung}}">Beitreten</a>
-      <form method="post" action="/raum/{{.ID}}/loeschen" class="inline" data-frage="Raum löschen? Der Link geht dann nicht mehr."><input type="hidden" name="token" value="{{$t}}"><button class="gefahr">Löschen</button></form></td>
+    <td class="raumtasten"><a class="knopf klein" href="/r/{{.Kennung}}">Beitreten</a>
+      <form method="post" action="/raum/{{.ID}}/loeschen" class="inline" data-frage="Raum löschen? Der Link geht dann nicht mehr."><input type="hidden" name="token" value="{{$t}}"><button class="leise gefahr klein">Löschen</button></form></td>
   </tr>
   {{end}}
 </table>
 {{else}}<div class="leer"><strong>Noch keine Räume</strong>Ein Raum bleibt, bis du ihn löschst. Wer den Link hat, findet hinein.</div>{{end}}
-<p class="muted klein">Video und Ton gehen direkt zwischen den Teilnehmenden, bis 12 Personen. Von außerhalb des eigenen Netzes braucht es einen TURN-Server.</p>
+<p class="feld-hilfe">Video und Ton gehen direkt zwischen den Teilnehmenden, bis 12 Personen. Von außerhalb des eigenen Netzes braucht es einen TURN-Server.</p>
 </div>
 <form method="post" action="/raum" class="karte">
   <h2>Neuer Raum</h2>
@@ -29,8 +28,9 @@
   <label for="name">Name</label><input type="text" id="name" name="name" maxlength="100" placeholder="Teambesprechung">
   <label for="beginn">Termin (freiwillig)</label><input type="datetime-local" id="beginn" name="beginn">
   <label for="kennwort">Kennwort (freiwillig)</label><input type="password" id="kennwort" name="kennwort" maxlength="200" autocomplete="new-password">
-  <label><input type="checkbox" name="gaeste" value="ja" checked> Gäste ohne Konto, sie warten bis zum Einlass</label>
-  <button class="primaer oeffnen">Raum anlegen</button>
+  <label class="schalter gaeste"><input type="checkbox" role="switch" name="gaeste" value="ja" checked> Gäste ohne Konto</label>
+  <p class="feld-hilfe">Gäste warten, bis sie jemand hereinlässt.</p>
+  <div class="fuss"><button class="primaer">Raum anlegen</button></div>
 </form>
 </div>
 {{end}}
